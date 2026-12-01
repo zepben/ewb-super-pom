@@ -1,4 +1,8 @@
 ## [0.56.0]
+
+- Updated `kotlin.version` to `2.4.20`, and matching `kotlin.language.version` to `2.4`.
+
+## [0.56.0]
 - Updated `sqlite-jdbc` to `3.53.4.0`, fixing a performance regression in table creation.
 
 ## [0.55.0]
