@@ -14,7 +14,7 @@
     <groupId>com.zepben.maven</groupId>
     <artifactId>evolve-super-pom</artifactId>
     <!-- Version should not be set to snapshot as CI expects finalized version -->
-    <version>0.57.0</version>
+    <version>0.57.1</version>
 
     <packaging>pom</packaging>
     <name>${project.groupId}:${project.artifactId}</name>
@@ -91,7 +91,18 @@
         <grpc.version>1.71.0</grpc.version>
 
         <!-- Kotlin options -->
-        <kotlin.version>2.4.20</kotlin.version>
+        <!--
+
+        NOTE: The Kotlin 2.4.21 version of the reflection library has an error handling the protobuf recursive builder type. We
+              have added `kotlin.useReflectK1` to use the older code path in the library. This error has been fixed in the
+              2.5.0-RC2 release, so the `kotlin.useReflectK1` work around should be removed when upgrading to the full release.
+
+        -->
+        <kotlin.version>2.4.21</kotlin.version>
+        <!-- IMPORTANT: Remove `kotlin.useReflectK1` when updating to Kotlin 2.5.0 -->
+        <!-- vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv -->
+        <kotlin.useReflectK1>-Dkotlin.reflect.jvm.useK1Implementation=true</kotlin.useReflectK1>
+        <!-- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ -->
         <kotlin.compiler.incremental>true</kotlin.compiler.incremental>
         <kotlin.coroutines.version>1.10.2</kotlin.coroutines.version>
         <kotlin.code.style>official</kotlin.code.style>
@@ -1439,7 +1450,7 @@
                 <version>3.0.0-M3</version>
                 <configuration>
                     <!-- Sets the VM argument line used when unit tests are run. -->
-                    <argLine>${surefireArgLine} -Dfile.encoding=UTF-8</argLine>
+                    <argLine>${surefireArgLine} -Dfile.encoding=UTF-8 ${kotlin.useReflectK1}</argLine>
                     <!-- Skips unit tests if the value of skip.unit.tests property is true -->
                     <skipTests>${skip.unit.tests}</skipTests>
                     <!-- Excludes integration tests when unit tests are run. -->
