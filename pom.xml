@@ -14,7 +14,7 @@
     <groupId>com.zepben.maven</groupId>
     <artifactId>evolve-super-pom</artifactId>
     <!-- Version should not be set to snapshot as CI expects finalized version -->
-    <version>0.57.1</version>
+    <version>0.58.0</version>
 
     <packaging>pom</packaging>
     <name>${project.groupId}:${project.artifactId}</name>
@@ -1530,6 +1530,97 @@
 
     </build>
     <profiles>
+        <!--
+            Integration tests live in src/integrationTest/kotlin and are marked with the JUnit tag `integration`
+            (com.zepben.testutils.integration.IntegrationTest). A project without that directory is unaffected.
+        -->
+        <profile>
+            <id>integration-test-sources</id>
+            <activation>
+                <file>
+                    <exists>${basedir}/src/integrationTest/kotlin</exists>
+                </file>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <!-- Replaces the list in pluginManagement, so repeat its directories. -->
+                                <id>test-compile</id>
+                                <configuration>
+                                    <sourceDirs>
+                                        <source>src/test/java</source>
+                                        <source>src/test/kotlin</source>
+                                        <source>src/integrationTest/kotlin</source>
+                                    </sourceDirs>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <!-- Marks the integration tests as test sources for IDEs. Replaces the list in the build
+                             plugins, so repeat src/test/kotlin. -->
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>add-test-source</id>
+                                <configuration>
+                                    <sources>
+                                        <source>${project.basedir}/src/test/kotlin</source>
+                                        <source>${project.basedir}/src/integrationTest/kotlin</source>
+                                    </sources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <excludedGroups>integration</excludedGroups>
+                            <!-- Overrides the parent's **/IT*.java exclude, so the tag alone decides. **/*$* is
+                                 Surefire's default exclude, which skips nested classes. -->
+                            <excludes combine.self="override">
+                                <exclude>**/*$*</exclude>
+                            </excludes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <!-- Runs only the integration tests. They read the Environment from $INTEGRATION_ENVIRONMENT. -->
+        <profile>
+            <id>integration-test</id>
+            <properties>
+                <skip.unit.tests>true</skip.unit.tests>
+                <skip.integration.tests>false</skip.integration.tests>
+                <!-- Integration runs measure the deployed system, not coverage. -->
+                <jacoco.skip>true</jacoco.skip>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <configuration>
+                            <failIfNoTests>true</failIfNoTests>
+                            <groups>integration</groups>
+                            <!-- Selection is by tag only; replaces Failsafe's default IT*, *IT and *ITCase name
+                                 patterns. -->
+                            <includes>
+                                <include>**/*</include>
+                            </includes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
         <profile>
             <id>release</id>
             <build>
