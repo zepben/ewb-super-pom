@@ -1,3 +1,11 @@
+## [0.58.0]
+* Added the `integration-test-sources` profile, activated by the presence of `src/integrationTest/kotlin`. It compiles
+  that directory with the test sources, marks it as a test source for IDEs and excludes the `integration` JUnit tag from
+  Surefire. Projects without the directory are unaffected.
+* Added the `integration-test` profile (`mvn -Pintegration-test verify`), which runs only the tests tagged `integration`
+  with Failsafe, skipping unit tests and JaCoCo. It fails if no test is tagged `integration`. Tests read the Environment
+  from `INTEGRATION_ENVIRONMENT`.
+
 ## [0.57.1]
 * Updated `kotlin.version` to `2.4.21`
 * Added `kotlin.reflect.jvm.useK1Implementation=true` surefire command line arg to prevent reflection issues in test
